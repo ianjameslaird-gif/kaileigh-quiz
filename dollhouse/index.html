@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#9ad8ff">
+<title>Dollhouse · Kai's Kool Kwiz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏠%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="view"></canvas>
+
+  <div id="title" class="screen dim on">
+    <div class="topline">
+      <a class="pill" href="../">🏠 Kai's Kool Kwiz</a>
+      <button class="roundbtn" id="muteTitle" aria-label="Sound on or off">🔊</button>
+    </div>
+    <div class="hero">
+      <div class="big-title">Kaileigh's<br>Dollhouse</div>
+      <p class="tagline">Make your look, pick a planet, and decorate a 3D dollhouse! 🏠 🪐 ⭐</p>
+      <button class="playbtn" id="playBtn">▶ Let's Play!</button>
+      <button class="ghostbtn" id="continueBtn" hidden>Continue decorating</button>
+    </div>
+  </div>
+
+  <div id="creator" class="screen">
+    <div class="topline">
+      <button class="roundbtn home" id="creatorBack" aria-label="Back">⬅</button>
+      <div class="titlechip" style="background:#fff;border:4px solid #fff;border-radius:18px;padding:6px 12px;font-weight:700;">Make your avatar</div>
+      <button class="roundbtn" id="muteCreator" aria-label="Sound on or off">🔊</button>
+    </div>
+    <div class="creator-layout">
+      <div class="preview-wrap"><canvas id="preview"></canvas></div>
+      <div class="panel">
+        <div class="tabs" id="avatarTabs"></div>
+        <div class="choices" id="avatarChoices"></div>
+        <div class="row-actions">
+          <button class="playbtn" id="avatarDone">Next ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="planets" class="screen">
+    <div class="topline">
+      <button class="roundbtn home" id="planetBack" aria-label="Back">⬅</button>
+      <div style="background:#fff;border:4px solid #fff;border-radius:18px;padding:6px 12px;font-weight:700;">Pick a planet</div>
+      <button class="roundbtn" id="mutePlanet" aria-label="Sound on or off">🔊</button>
+    </div>
+    <p class="tagline">Where should your dollhouse live?</p>
+    <div class="planet-grid" id="planetGrid"></div>
+  </div>
+
+  <div id="hud" class="screen">
+    <div class="topline">
+      <a class="roundbtn home" href="../" aria-label="Back to home" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">🏠</a>
+      <div class="titlechip" id="houseName">Berry Cottage</div>
+      <button class="roundbtn" id="muteHud" aria-label="Sound on or off">🔊</button>
+    </div>
+    <div class="progress">
+      <div class="lab" id="starLab">⭐ 0 / 6 to unlock Meadow House</div>
+      <div class="bar"><div id="starBar"></div></div>
+    </div>
+    <div class="hint" id="hint">Drag to look around. Tap furniture to move it.</div>
+    <div class="zoombar">
+      <button class="zbtn" id="zoomIn" aria-label="Zoom in">+</button>
+      <button class="zbtn" id="zoomOut" aria-label="Zoom out">−</button>
+      <button class="zbtn all" id="zoomReset" aria-label="Reset view">⌂</button>
+    </div>
+    <div class="tools" id="tools">
+      <button class="tool" id="rotLeft">↺ Turn</button>
+      <button class="tool" id="rotRight">↻ Turn</button>
+      <div class="tints" id="tints"></div>
+      <button class="tool" id="removeBtn">🗑 Put away</button>
+      <button class="tool" id="doneBtn">✓ Done</button>
+    </div>
+    <div class="houses" id="housePicker"></div>
+    <div class="bottom">
+      <button class="navbtn" id="furnBtn"><span class="ic">🛋️</span>Furniture</button>
+      <button class="navbtn" id="houseBtn"><span class="ic">🏠</span>Houses</button>
+      <button class="navbtn" id="planetBtn"><span class="ic">🪐</span>Planet</button>
+      <button class="navbtn" id="avatarBtn"><span class="ic">👧</span>Avatar</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="furnSheet">
+    <h2>Pick furniture</h2>
+    <div class="cats" id="furnCats"></div>
+    <div class="items" id="furnItems"></div>
+  </div>
+
+  <div class="overlay" id="celebrate">
+    <div class="bubble">
+      <div class="face">🎉</div>
+      <div class="msg" id="celeMsg">A new house is unlocked!</div>
+      <button class="playbtn" id="celeOk">Yay!</button>
+    </div>
+  </div>
+
+  <div id="nogl">This game needs 3D graphics. Please try another browser or turn on WebGL.</div>
+</div>
+
+<script type="module" src="js/game.js"></script>
+<script>
+  (function () {
+    var PAGE = "dollhouse";
+    var SK = "kq_hit_" + PAGE;
+    try { if (sessionStorage.getItem(SK) === "1") return; } catch (e) {}
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    if (ctrl) setTimeout(function () { ctrl.abort(); }, 8000);
+    fetch("https://yjzipkgorsudkugouvba.supabase.co/rest/v1/rpc/bump_hit", {
+      method: "POST",
+      headers: { "apikey": "sb_publishable_bJdh1REiNeXFwjz_hGGohg_Iz2bSpWs", "Content-Type": "application/json" },
+      body: JSON.stringify({ p_page: PAGE }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (r.ok) { try { sessionStorage.setItem(SK, "1"); } catch (e) {} }
+    }).catch(function () {});
+  })();
+</script>
+</body>
+</html>
