@@ -42,5 +42,9 @@ export const SFX = {
     setTimeout(() => tone(659, 0.12, "sine", 0.07), 110);
     setTimeout(() => tone(784, 0.22, "sine", 0.08), 220);
   },
-  whoosh() { tone(240, 0.16, "sine", 0.04, 420); }
+  whoosh() { tone(240, 0.16, "sine", 0.04, 420); },
+  door(open) {
+    tone(open ? 280 : 340, 0.14, "triangle", 0.045, open ? 180 : 220);
+    setTimeout(() => tone(open ? 420 : 300, 0.08, "sine", 0.03), 70);
+  }
 };

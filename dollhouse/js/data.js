@@ -10,12 +10,14 @@ export const HOUSES = [
     name: "Berry Cottage",
     short: "Cottage",
     sizeLabel: "Small starter",
-    blurb: "A snug two-floor cottage with four cosy rooms.",
+    blurb: "A snug cottage with a living room and a bedroom.",
     unlockStars: 0,
+    unlockPoints: 0,
     nextHouse: "medium",
-    starsToUnlockNext: 6,
-    width: 6.4,
-    depth: 4.4,
+    starsToUnlockNext: 8,
+    unlockCost: 8,
+    width: 5.6,
+    depth: 4.2,
     floors: 2,
     floorH: 2.2,
     wall: 0.13,
@@ -32,15 +34,10 @@ export const HOUSES = [
       window: 0xb8ecff
     },
     rooms: [
-      { id: "living", name: "Living Room", floor: 0, x0: -3.2, x1: 0.15, z0: -2.2, z1: 2.2 },
-      { id: "kitchen", name: "Kitchen", floor: 0, x0: 0.15, x1: 3.2, z0: -2.2, z1: 2.2 },
-      { id: "bedroom", name: "Bedroom", floor: 1, x0: -3.2, x1: 0.35, z0: -2.2, z1: 2.2 },
-      { id: "bath", name: "Bathroom", floor: 1, x0: 0.35, x1: 3.2, z0: -2.2, z1: 2.2 }
+      { id: "living", name: "Living Room", floor: 0, x0: -2.8, x1: 2.8, z0: -2.1, z1: 2.1 },
+      { id: "bedroom", name: "Bedroom", floor: 1, x0: -2.8, x1: 2.8, z0: -2.1, z1: 2.1 }
     ],
-    dividers: [
-      { floor: 0, x: 0.15, doorZ: 0.15, doorW: 1.05 },
-      { floor: 1, x: 0.35, doorZ: -0.2, doorW: 1.0 }
-    ],
+    dividers: [],
     style: "cottage"
   },
   {
@@ -48,12 +45,14 @@ export const HOUSES = [
     name: "Meadow House",
     short: "Meadow",
     sizeLabel: "Medium house",
-    blurb: "A sunny townhouse with a porch and six rooms.",
-    unlockStars: 6,
+    blurb: "A sunny house with a porch and four rooms.",
+    unlockStars: 8,
+    unlockPoints: 8,
     nextHouse: "grand",
-    starsToUnlockNext: 12,
-    width: 9.0,
-    depth: 5.4,
+    starsToUnlockNext: 18,
+    unlockCost: 18,
+    width: 8.2,
+    depth: 5.0,
     floors: 2,
     floorH: 2.35,
     wall: 0.14,
@@ -70,18 +69,14 @@ export const HOUSES = [
       window: 0xc9f3ff
     },
     rooms: [
-      { id: "living", name: "Living Room", floor: 0, x0: -4.5, x1: -1.5, z0: -2.7, z1: 2.7 },
-      { id: "dining", name: "Dining Room", floor: 0, x0: -1.5, x1: 1.5, z0: -2.7, z1: 2.7 },
-      { id: "kitchen", name: "Kitchen", floor: 0, x0: 1.5, x1: 4.5, z0: -2.7, z1: 2.7 },
-      { id: "bedroom", name: "Bedroom", floor: 1, x0: -4.5, x1: -1.5, z0: -2.7, z1: 2.7 },
-      { id: "play", name: "Playroom", floor: 1, x0: -1.5, x1: 1.5, z0: -2.7, z1: 2.7 },
-      { id: "bath", name: "Bathroom", floor: 1, x0: 1.5, x1: 4.5, z0: -2.7, z1: 2.7 }
+      { id: "living", name: "Living Room", floor: 0, x0: -4.1, x1: 0, z0: -2.5, z1: 2.5 },
+      { id: "kitchen", name: "Kitchen", floor: 0, x0: 0, x1: 4.1, z0: -2.5, z1: 2.5 },
+      { id: "bedroom", name: "Bedroom", floor: 1, x0: -4.1, x1: 0, z0: -2.5, z1: 2.5 },
+      { id: "play", name: "Playroom", floor: 1, x0: 0, x1: 4.1, z0: -2.5, z1: 2.5 }
     ],
     dividers: [
-      { floor: 0, x: -1.5, doorZ: 0.2, doorW: 1.15 },
-      { floor: 0, x: 1.5, doorZ: -0.15, doorW: 1.15 },
-      { floor: 1, x: -1.5, doorZ: 0.1, doorW: 1.1 },
-      { floor: 1, x: 1.5, doorZ: -0.1, doorW: 1.1 }
+      { floor: 0, x: 0, doorZ: 0.15, doorW: 1.15 },
+      { floor: 1, x: 0, doorZ: -0.1, doorW: 1.1 }
     ],
     style: "townhouse"
   },
@@ -90,12 +85,14 @@ export const HOUSES = [
     name: "Starlight Manor",
     short: "Manor",
     sizeLabel: "Large grand house",
-    blurb: "A grand three-floor manor with towers and lots of rooms.",
-    unlockStars: 12,
+    blurb: "A grand three-floor manor with towers and six rooms.",
+    unlockStars: 18,
+    unlockPoints: 18,
     nextHouse: null,
-    starsToUnlockNext: 12,
-    width: 11.6,
-    depth: 6.6,
+    starsToUnlockNext: 18,
+    unlockCost: 18,
+    width: 10.4,
+    depth: 6.0,
     floors: 3,
     floorH: 2.4,
     wall: 0.15,
@@ -112,23 +109,17 @@ export const HOUSES = [
       window: 0xd8f4ff
     },
     rooms: [
-      { id: "ballroom", name: "Ballroom", floor: 0, x0: -5.8, x1: -1.9, z0: -3.3, z1: 3.3 },
-      { id: "dining", name: "Dining Hall", floor: 0, x0: -1.9, x1: 1.9, z0: -3.3, z1: 3.3 },
-      { id: "kitchen", name: "Kitchen", floor: 0, x0: 1.9, x1: 5.8, z0: -3.3, z1: 3.3 },
-      { id: "library", name: "Library", floor: 1, x0: -5.8, x1: -1.9, z0: -3.3, z1: 3.3 },
-      { id: "bedroom", name: "Bedroom", floor: 1, x0: -1.9, x1: 1.9, z0: -3.3, z1: 3.3 },
-      { id: "bath", name: "Bathroom", floor: 1, x0: 1.9, x1: 5.8, z0: -3.3, z1: 3.3 },
-      { id: "nursery", name: "Nursery", floor: 2, x0: -5.8, x1: -1.9, z0: -3.3, z1: 3.3 },
-      { id: "atelier", name: "Art Room", floor: 2, x0: -1.9, x1: 1.9, z0: -3.3, z1: 3.3 },
-      { id: "loft", name: "Star Loft", floor: 2, x0: 1.9, x1: 5.8, z0: -3.3, z1: 3.3 }
+      { id: "ballroom", name: "Ballroom", floor: 0, x0: -5.2, x1: 0, z0: -3.0, z1: 3.0 },
+      { id: "dining", name: "Dining Hall", floor: 0, x0: 0, x1: 5.2, z0: -3.0, z1: 3.0 },
+      { id: "library", name: "Library", floor: 1, x0: -5.2, x1: 0, z0: -3.0, z1: 3.0 },
+      { id: "bedroom", name: "Bedroom", floor: 1, x0: 0, x1: 5.2, z0: -3.0, z1: 3.0 },
+      { id: "nursery", name: "Nursery", floor: 2, x0: -5.2, x1: 0, z0: -3.0, z1: 3.0 },
+      { id: "atelier", name: "Art Room", floor: 2, x0: 0, x1: 5.2, z0: -3.0, z1: 3.0 }
     ],
     dividers: [
-      { floor: 0, x: -1.9, doorZ: 0.25, doorW: 1.25 },
-      { floor: 0, x: 1.9, doorZ: -0.2, doorW: 1.25 },
-      { floor: 1, x: -1.9, doorZ: 0.1, doorW: 1.2 },
-      { floor: 1, x: 1.9, doorZ: -0.15, doorW: 1.2 },
-      { floor: 2, x: -1.9, doorZ: 0.2, doorW: 1.15 },
-      { floor: 2, x: 1.9, doorZ: -0.1, doorW: 1.15 }
+      { floor: 0, x: 0, doorZ: 0.2, doorW: 1.25 },
+      { floor: 1, x: 0, doorZ: -0.1, doorW: 1.2 },
+      { floor: 2, x: 0, doorZ: 0.15, doorW: 1.15 }
     ],
     style: "manor"
   }
@@ -322,6 +313,30 @@ export const DEFAULT_AVATAR = {
   shoes: "sneakers",
   shoeColor: "sh1",
   accessory: "bow"
+};
+
+export const CHORES = {
+  land: [
+    { id: "mow", name: "Mow the tall grass", points: 1, respawn: 16 },
+    { id: "poop", name: "Clean a puppy poop", points: 1, respawn: 20 },
+    { id: "water", name: "Water the flowers", points: 1, respawn: 18 },
+    { id: "fruit", name: "Pick up fallen fruit", points: 1, respawn: 22 },
+    { id: "leaves", name: "Sweep the leaves", points: 1, respawn: 15 }
+  ],
+  sky: [
+    { id: "cloud", name: "Tidy a puffy cloud", points: 1, respawn: 16 },
+    { id: "poop", name: "Clean a bunny poop", points: 1, respawn: 20 },
+    { id: "star", name: "Catch a falling star", points: 1, respawn: 18 },
+    { id: "dust", name: "Dust a floating island", points: 1, respawn: 22 },
+    { id: "bow", name: "Tie a cloud bow", points: 1, respawn: 15 }
+  ],
+  ocean: [
+    { id: "weed", name: "Clear the seaweed", points: 1, respawn: 16 },
+    { id: "poop", name: "Clean a seal pup poop", points: 1, respawn: 20 },
+    { id: "shell", name: "Gather loose shells", points: 1, respawn: 18 },
+    { id: "pearl", name: "Find a shiny pearl", points: 1, respawn: 22 },
+    { id: "bubbles", name: "Pop the bubble clutter", points: 1, respawn: 15 }
+  ]
 };
 
 export function houseById(id) {
