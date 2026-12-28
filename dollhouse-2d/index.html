@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f7d7ea">
+<meta name="theme-color" content="#f6e2b8">
 <title>Storybook Houses · Kai's Kool Kwiz</title>
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="stylesheet" href="style.css">
@@ -15,49 +15,69 @@
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="titleScreen">
-      <a class="back" href="../">🏠 Kai's Kool Kwiz</a>
+      <a class="back" href="../">Kai's Kool Kwiz</a>
       <h1>Storybook<br>Houses</h1>
       <p>Wander three painted worlds, help with little chores, and grow Kaileigh's houses.</p>
-      <button class="bigbtn" id="startBtn" style="max-width:320px">▶ Play</button>
-      <button class="bigbtn alt" id="howBtn" style="max-width:320px">How to play</button>
+      <button class="bigbtn" id="startBtn">Play</button>
+      <button class="bigbtn alt" id="howBtn">How to play</button>
     </div>
     <div class="hud hidden" id="hud">
-      <a class="back" href="../">🏠 Home</a>
-      <div class="pill" id="pointsPill">⭐ 0<small id="needLine">Next house: 10</small></div>
+      <a class="back" href="../">Home</a>
+      <div class="pill" id="pointsPill"><span id="starCount">Stars 0</span><small id="needLine">Next house: 10</small></div>
       <div class="spacer"></div>
-      <button class="iconbtn mint" id="badgeBtn" aria-label="Badge book">🏅</button>
-      <button class="iconbtn pink" id="shopBtn" aria-label="Shop">🛍️</button>
-      <button class="iconbtn blue" id="lookBtn" aria-label="Edit look">👧</button>
-      <button class="iconbtn" id="muteBtn" aria-label="Sound on or off">🔊</button>
+      <div class="iconrow">
+        <button class="iconbtn mint" id="badgeBtn" aria-label="Badge book">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="13" r="8" fill="#ffe27a" stroke="#6b3a1f" stroke-width="2"/><path d="M11 20l-2 8 7-3 7 3-2-8" fill="#f0c36a" stroke="#6b3a1f" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="13" r="3" fill="#fff6c8"/></svg>
+        </button>
+        <button class="iconbtn pink" id="shopBtn" aria-label="Shop">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12h16l-1.4 13H9.4L8 12z" fill="#fff6ea" stroke="#6b3a1f" stroke-width="2" stroke-linejoin="round"/><path d="M12 12c0-4 2-6 4-6s4 2 4 6" fill="none" stroke="#6b3a1f" stroke-width="2"/><circle cx="16" cy="19" r="2.2" fill="#e85a9a"/></svg>
+        </button>
+        <button class="iconbtn blue" id="lookBtn" aria-label="Edit look">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="12" r="6" fill="#f6d2b8" stroke="#6b3a1f" stroke-width="2"/><path d="M8 26c1-6 4-8 8-8s7 2 8 8" fill="#ff9ec8" stroke="#6b3a1f" stroke-width="2" stroke-linejoin="round"/><path d="M10 11c1-5 11-5 12 0" fill="#c47a2c" stroke="#6b3a1f" stroke-width="1.6"/></svg>
+        </button>
+        <button class="iconbtn" id="muteBtn" aria-label="Sound on or off">
+          <svg class="snd-on" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 13h5l6-5v16l-6-5H6z" fill="#fff6ea" stroke="#6b3a1f" stroke-width="2" stroke-linejoin="round"/><path d="M20 12c2 1.4 2 6.6 0 8M23 9c3.4 2.4 3.4 11.6 0 14" fill="none" stroke="#6b3a1f" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="snd-off hidden" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 13h5l6-5v16l-6-5H6z" fill="#fff6ea" stroke="#6b3a1f" stroke-width="2" stroke-linejoin="round"/><path d="M20 12l8 8M28 12l-8 8" fill="none" stroke="#6b3a1f" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="roombar hidden" id="roomBar">
+      <span id="roomTitle">Living room</span>
+      <button type="button" id="exitBtn">Outside</button>
     </div>
     <div class="dock hidden" id="dock">
       <button class="worldbtn sky" data-world="sky">Sky</button>
       <button class="worldbtn land on" data-world="land">Land</button>
       <button class="worldbtn ocean" data-world="ocean">Ocean</button>
-      <button class="worldbtn" id="furnBtn" style="background:#c47cff">Furniture</button>
-      <button class="worldbtn hidden" id="unlockBtn" style="background:#ff8a4a">Unlock house</button>
+      <button class="worldbtn furn" id="furnBtn">Furniture</button>
+      <button class="worldbtn unlock hidden" id="unlockBtn">Unlock house</button>
     </div>
     <div class="toast" id="toast"></div>
+    <div class="load hidden" id="loadNote">Painting the worlds…</div>
 
     <div class="panel" id="creatorPanel">
       <div class="card creator-card">
         <div class="creator-scroll">
-          <h2>Make Kaileigh</h2>
-          <p class="lead">Pick a look. You can change it later.</p>
-          <canvas class="preview" id="preview" width="140" height="160"></canvas>
-          <div class="lead">Skin</div>
-          <div class="row" id="skinRow"></div>
-          <div class="lead">Hair</div>
-          <div class="row" id="hairStyleRow"></div>
-          <div class="row" id="hairColorRow"></div>
-          <div class="lead">Face</div>
-          <div class="row" id="faceRow"></div>
-          <div class="lead">Outfit</div>
-          <div class="row" id="outfitRow"></div>
-          <div class="lead">Shoes</div>
-          <div class="row" id="shoeRow"></div>
-          <div class="lead">Accessory</div>
-          <div class="row" id="accRow"></div>
+          <div class="creator-preview">
+            <h2>Make Kaileigh</h2>
+            <p class="lead">Pick a look. You can change it later.</p>
+            <canvas class="preview" id="preview" width="280" height="340"></canvas>
+          </div>
+          <div class="creator-options">
+            <div class="lead">Skin</div>
+            <div class="row" id="skinRow"></div>
+            <div class="lead">Hair</div>
+            <div class="row thumbs" id="hairStyleRow"></div>
+            <div class="row" id="hairColorRow"></div>
+            <div class="lead">Face</div>
+            <div class="row thumbs" id="faceRow"></div>
+            <div class="lead">Outfit</div>
+            <div class="row thumbs" id="outfitRow"></div>
+            <div class="lead">Shoes</div>
+            <div class="row" id="shoeRow"></div>
+            <div class="lead">Accessory</div>
+            <div class="row" id="accRow"></div>
+          </div>
         </div>
         <button class="bigbtn" id="creatorDone">That's me!</button>
       </div>
