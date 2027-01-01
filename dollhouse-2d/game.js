@@ -34,14 +34,6 @@
     { id: "flower", name: "Flower" },
     { id: "crown", name: "Star clip" }
   ];
-  var HAIR_FIT = {
-    dress: { s: 0.62, dy: -8, dx: 0 },
-    overalls: { s: 0.64, dy: 4, dx: 0 },
-    hoodie: { s: 0.62, dy: 8, dx: 0 },
-    raincoat: { s: 0.70, dy: -4, dx: 2 },
-    sailor: { s: 0.64, dy: 0, dx: 0 },
-    garden: { s: 0.72, dy: 2, dx: 0 }
-  };
   var SHOE_CUT = {
     dress: 0.13,
     overalls: 0.12,
@@ -306,7 +298,7 @@
           if (pendingPlay) { pendingPlay = false; showPlay(); }
         }
       };
-      im.src = pair[1] + "?v=6";
+      im.src = pair[1] + "?v=7";
     });
   }
 
@@ -629,51 +621,593 @@
   function hexRgb(hex) {
     return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
   }
-  function isSkinPx(r, g, b) {
-    return r > 175 && g > 110 && b > 80 && r > g + 6 && g >= b - 8 && r - b < 140 && g < 225;
-  }
-  function isHairPx(r, g, b) {
-    if (r > 210 && g > 150 && b > 150) return false;
-    if (r > 235 && g > 235 && b > 230) return false;
-    if (r < 50 && g < 42 && b < 42) return false;
-    return r > 48 && r + 6 >= g && g + 10 >= b && r - b > 16 && g < 175 && r < 215;
-  }
-  function tintImage(key, img, skinHex, hairHex, hairOnlyTop) {
-    var cacheKey = key + "|" + skinHex + "|" + hairHex + "|" + (hairOnlyTop ? 1 : 0);
-    if (tintCache[cacheKey]) return tintCache[cacheKey];
-    var c = document.createElement("canvas");
-    c.width = img.width; c.height = img.height;
-    var g = c.getContext("2d");
-    g.drawImage(img, 0, 0);
-    var data = g.getImageData(0, 0, c.width, c.height);
-    var px = data.data;
-    var skin = hexRgb(skinHex);
-    var hair = hexRgb(hairHex);
-    var topLimit = hairOnlyTop ? Math.floor(c.height * 0.48) : c.height;
-    for (var i = 0; i < px.length; i += 4) {
-      if (px[i + 3] < 20) continue;
-      var r = px[i], gg = px[i + 1], b = px[i + 2];
-      var y = Math.floor((i / 4) / c.width);
-      if (isSkinPx(r, gg, b)) {
-        var sl = (r + gg + b) / 620;
-        px[i] = Math.max(0, Math.min(255, skin[0] * sl));
-        px[i + 1] = Math.max(0, Math.min(255, skin[1] * sl));
-        px[i + 2] = Math.max(0, Math.min(255, skin[2] * sl));
-      } else if (y < topLimit && isHairPx(r, gg, b)) {
-        var hl = (r * 0.35 + gg * 0.5 + b * 0.15) / 150;
-        px[i] = Math.max(0, Math.min(255, hair[0] * hl + 12));
-        px[i + 1] = Math.max(0, Math.min(255, hair[1] * hl + 8));
-        px[i + 2] = Math.max(0, Math.min(255, hair[2] * hl + 6));
-      }
+
+  var AVATAR_LM = {
+    "outfit-dress": [58.8, 86.2, 34.4],
+    "outfit-overalls": [61.1, 78.6, 36.5],
+    "outfit-hoodie": [61.5, 70.7, 36.5],
+    "outfit-raincoat": [100.5, 59.4, 37.1],
+    "outfit-sailor": [62.0, 59.0, 36.5],
+    "outfit-garden": [77.6, 89.4, 41.9],
+    "hair-bob": [77.3, 107.3, 53.7],
+    "hair-pigtails": [99.3, 105.7, 52.2],
+    "hair-long": [66.5, 87.9, 42.3],
+    "hair-curly": [90.8, 98.6, 45.4],
+    "hair-bun": [56.5, 113.8, 48.3],
+    "hair-short": [72.6, 109.6, 51.7],
+    "face-smile": [62.9, 94.7, 46.0],
+    "face-grin": [71.7, 93.8, 43.4],
+    "face-wink": [76.0, 96.0, 52.0],
+    "face-calm": [75.1, 95.4, 50.8]
+  };
+  var NECK_Y = { dress: 128, overalls: 118, hoodie: 108, raincoat: 100, sailor: 100, garden: 136 };
+  // Skin on outfit sprites is only the neck, arms, hands and legs. Boxes keep dress fabric out of the recolor.
+  var OUTFIT_LIMBS = {
+    dress: [[40, 116, 90, 145], [0, 150, 38, 255], [98, 150, 137, 255], [30, 248, 110, 340]],
+    overalls: [[36, 100, 90, 130], [0, 190, 30, 250], [108, 190, 145, 250], [20, 285, 125, 340]],
+    hoodie: [[40, 96, 100, 130], [0, 270, 146, 340]],
+    raincoat: [[70, 86, 130, 120], [0, 145, 50, 230], [145, 190, 187, 240], [60, 235, 160, 340]],
+    sailor: [[40, 86, 100, 125], [0, 145, 36, 230], [104, 145, 143, 230], [28, 235, 120, 340]],
+    garden: [[50, 118, 120, 155], [0, 150, 36, 248], [132, 150, 178, 248], [0, 236, 22, 272], [140, 236, 178, 272], [30, 286, 150, 331]]
+  };
+  function inLimb(outfit, x, y) {
+    var boxes = OUTFIT_LIMBS[outfit] || [];
+    for (var i = 0; i < boxes.length; i++) {
+      var b = boxes[i];
+      if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return true;
     }
-    g.putImageData(data, 0, 0);
-    tintCache[cacheKey] = c;
-    return c;
+    return false;
   }
-  function avatarPart(key, av, hairOnlyTop) {
+  var pixCache = {};
+  var maskCache = {};
+  var partCache = {};
+
+  function spritePixels(key) {
+    if (pixCache[key]) return pixCache[key];
     var img = IMG[key];
     if (!img || !img.width) return null;
-    return tintImage(key, img, SKINS[av.skin] || SKINS[0], HAIR_COLS[av.hairColor] || HAIR_COLS[0], hairOnlyTop);
+    var c = document.createElement("canvas");
+    c.width = img.naturalWidth || img.width;
+    c.height = img.naturalHeight || img.height;
+    var g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    var id = g.getImageData(0, 0, c.width, c.height);
+    pixCache[key] = { w: c.width, h: c.height, data: id.data };
+    return pixCache[key];
+  }
+  function pxAt(sp, x, y) {
+    var i = (y * sp.w + x) * 4;
+    return [sp.data[i], sp.data[i + 1], sp.data[i + 2], sp.data[i + 3]];
+  }
+  function isPink(r, g, b) {
+    return r > 165 && b + 2 >= g && b > 95 && r > g + 18 && g < 210 && (r - b) < 150;
+  }
+  function isYellow(r, g, b) {
+    return r > 170 && g > 178 && b < 110 && g > b + 90 && (r - g) < 70;
+  }
+  function isBlue(r, g, b) {
+    return b > r + 10 && b > g + 2 && b > 60;
+  }
+  function isPurple(r, g, b) {
+    return b > 80 && r > 60 && b > g + 14 && r > g + 4 && Math.abs(r - b) < 90;
+  }
+  function isWhite(r, g, b) {
+    return r > 220 && g > 210 && b > 205 && Math.abs(r - g) < 28 && Math.abs(g - b) < 26;
+  }
+  function isCream(r, g, b) {
+    var mn = Math.min(r, g, b), mx = Math.max(r, g, b);
+    return mn > 188 && (mx - mn) < 42 && r > 200;
+  }
+  function isGreen(r, g, b) {
+    return g > r + 6 && g > b + 6 && g > 60;
+  }
+  function isBlack(r, g, b) {
+    return r < 48 && g < 48 && b < 48;
+  }
+  function isCloth(r, g, b) {
+    return isPink(r, g, b) || isYellow(r, g, b) || isBlue(r, g, b) || isPurple(r, g, b) || isWhite(r, g, b) || isCream(r, g, b) || isGreen(r, g, b) || isBlack(r, g, b);
+  }
+  function isSkin(r, g, b, a) {
+    if (a < 40 || isCloth(r, g, b)) return false;
+    if (r < 150 || g < 100 || b < 100) return false;
+    if (r < g + 6 || g < b + 8) return false;
+    if (r - b < 28 || r - b > 160) return false;
+    if (g - b > 90 || g > 248) return false;
+    return true;
+  }
+  function isHairHighlight(r, g, b, a) {
+    if (a < 30) return false;
+    // Golden curl highlights are yellower than cloth, and isYellow was dropping them.
+    return r > 175 && g > 125 && g < 200 && b < 125 && (r - g) >= 52 && (g - b) > 40 && (r - b) > 80;
+  }
+  function isBlush(r, g, b, a) {
+    if (a < 40 || isCloth(r, g, b)) return false;
+    return r > 185 && g > 100 && g < 190 && b > 100 && r > g + 16 && b + 6 >= g && (r - b) < 110;
+  }
+  function isBow(r, g, b, a) {
+    return a > 40 && r > 175 && b > 115 && g < 175 && b > g - 2 && r > g + 20;
+  }
+  function isHairColor(r, g, b, a) {
+    if (a < 30) return false;
+    if (isSkin(r, g, b, a) || isBlush(r, g, b, a) || isBow(r, g, b, a) || isCloth(r, g, b)) return false;
+    if (r > 245 && g > 240 && b > 230) return false;
+    if (b >= 108) return false;
+    var brown = r >= 28 && r + 8 >= g && g + 12 >= b && (r - b) > 8 && g < 200;
+    var gold = r > 140 && g > 85 && b < 108 && r > g + 4 && g > b + 18 && (r - b) > 40;
+    return brown || gold;
+  }
+  function isFeature(r, g, b, a) {
+    if (a < 40) return false;
+    if (r < 110 && g < 90 && b < 80 && (r + g + b) < 240) return true;
+    if (r > 230 && g > 220 && b > 200 && a > 80) return true;
+    return false;
+  }
+  function isCostumeFill(r, g, b, a) {
+    if (a < 30 || isSkin(r, g, b, a) || isHairColor(r, g, b, a) || isFeature(r, g, b, a) || isBlush(r, g, b, a)) return false;
+    return isPink(r, g, b) || isYellow(r, g, b) || isBlue(r, g, b) || isPurple(r, g, b) || isWhite(r, g, b) || isCream(r, g, b) || isGreen(r, g, b) || isBow(r, g, b, a);
+  }
+
+  function flood(ok, w, h, seeds) {
+    var out = new Uint8Array(w * h);
+    var stack = [];
+    for (var s = 0; s < seeds.length; s++) {
+      var sx = seeds[s][0], sy = seeds[s][1];
+      if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
+      var si = sy * w + sx;
+      if (ok[si] && !out[si]) { out[si] = 1; stack.push(si); }
+    }
+    while (stack.length) {
+      var i = stack.pop();
+      var y = (i / w) | 0;
+      var x = i - y * w;
+      var nbs = [i - w, i + w, i - 1, i + 1];
+      var nx = [x, x, x - 1, x + 1];
+      var ny = [y - 1, y + 1, y, y];
+      for (var k = 0; k < 4; k++) {
+        if (nx[k] < 0 || ny[k] < 0 || nx[k] >= w || ny[k] >= h) continue;
+        var ni = nbs[k];
+        if (ok[ni] && !out[ni]) { out[ni] = 1; stack.push(ni); }
+      }
+    }
+    return out;
+  }
+  function dilate(mask, w, h, n) {
+    var cur = mask;
+    for (var step = 0; step < n; step++) {
+      var next = new Uint8Array(w * h);
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          var on = 0;
+          for (var dy = -1; dy <= 1 && !on; dy++) {
+            var yy = y + dy;
+            if (yy < 0 || yy >= h) continue;
+            for (var dx = -1; dx <= 1; dx++) {
+              var xx = x + dx;
+              if (xx < 0 || xx >= w) continue;
+              if (cur[yy * w + xx]) { on = 1; break; }
+            }
+          }
+          next[y * w + x] = on;
+        }
+      }
+      cur = next;
+    }
+    return cur;
+  }
+  function findSeed(sp, pred, x0, y0, radius) {
+    for (var rad = 0; rad <= radius; rad++) {
+      for (var y = Math.max(0, y0 - rad); y <= Math.min(sp.h - 1, y0 + rad); y++) {
+        for (var x = Math.max(0, x0 - rad); x <= Math.min(sp.w - 1, x0 + rad); x++) {
+          if (Math.max(Math.abs(x - x0), Math.abs(y - y0)) !== rad) continue;
+          var p = pxAt(sp, x, y);
+          if (pred(p[0], p[1], p[2], p[3])) return [x, y];
+        }
+      }
+    }
+    return null;
+  }
+  function andMask(a, b) {
+    var out = new Uint8Array(a.length);
+    for (var i = 0; i < a.length; i++) out[i] = a[i] && b[i] ? 1 : 0;
+    return out;
+  }
+  function orMask(a, b) {
+    var out = new Uint8Array(a.length);
+    for (var i = 0; i < a.length; i++) out[i] = a[i] || b[i] ? 1 : 0;
+    return out;
+  }
+  function notMask(a) {
+    var out = new Uint8Array(a.length);
+    for (var i = 0; i < a.length; i++) out[i] = a[i] ? 0 : 1;
+    return out;
+  }
+
+  function hairMasks(key) {
+    var cacheKey = "hm|" + key;
+    if (maskCache[cacheKey]) return maskCache[cacheKey];
+    var sp = spritePixels(key);
+    var lm = AVATAR_LM[key];
+    if (!sp || !lm) return null;
+    var w = sp.w, h = sp.h, n = w * h;
+    var mx = lm[0], my = lm[1], dist = lm[2];
+    var skinOk = new Uint8Array(n);
+    var hairOk = new Uint8Array(n);
+    var x, y, i, p;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        i = y * w + x;
+        p = pxAt(sp, x, y);
+        if (isSkin(p[0], p[1], p[2], p[3]) || isBlush(p[0], p[1], p[2], p[3])) skinOk[i] = 1;
+        if (isHairColor(p[0], p[1], p[2], p[3]) || isHairHighlight(p[0], p[1], p[2], p[3])) hairOk[i] = 1;
+      }
+    }
+    var seeds = [];
+    var offs = [[0, dist * 0.55], [-dist * 0.28, dist * 0.35], [dist * 0.28, dist * 0.35], [0, -dist * 0.15]];
+    for (var o = 0; o < offs.length; o++) {
+      var seed = findSeed(sp, isSkin, Math.round(mx + offs[o][0]), Math.round(my + offs[o][1]), 16);
+      if (seed) seeds.push(seed);
+    }
+    seed = findSeed(sp, isSkin, Math.round(mx), Math.round(my + dist * 1.15), 20);
+    if (seed) seeds.push(seed);
+    var skin = flood(skinOk, w, h, seeds);
+    skin = orMask(skin, andMask(dilate(skin, w, h, 1), skinOk));
+
+    var hairSeeds = [];
+    var hoffs = [[0, -dist * 0.85], [-dist * 0.7, -dist * 0.2], [dist * 0.7, -dist * 0.2], [-dist * 0.95, dist * 0.4], [dist * 0.95, dist * 0.4]];
+    for (o = 0; o < hoffs.length; o++) {
+      seed = findSeed(sp, isHairColor, Math.round(mx + hoffs[o][0]), Math.round(my + hoffs[o][1]), 22);
+      if (seed) hairSeeds.push(seed);
+    }
+    var hair = flood(andMask(hairOk, notMask(skin)), w, h, hairSeeds);
+    var outline = new Uint8Array(n);
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        i = y * w + x;
+        p = pxAt(sp, x, y);
+        if (p[3] > 40 && p[0] < 70 && p[1] < 55 && p[2] < 48 && !skin[i]) outline[i] = 1;
+      }
+    }
+    hair = orMask(hair, andMask(dilate(hair, w, h, 1), outline));
+    hair = orMask(hair, andMask(andMask(dilate(hair, w, h, 1), hairOk), notMask(skin)));
+    var feature = new Uint8Array(n);
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        var left = ((x - (mx - dist / 2)) * (x - (mx - dist / 2))) / ((dist * 0.28) * (dist * 0.28)) + ((y - my) * (y - my)) / ((dist * 0.32) * (dist * 0.32)) <= 1;
+        var right = ((x - (mx + dist / 2)) * (x - (mx + dist / 2))) / ((dist * 0.28) * (dist * 0.28)) + ((y - my) * (y - my)) / ((dist * 0.32) * (dist * 0.32)) <= 1;
+        if (!left && !right) continue;
+        p = pxAt(sp, x, y);
+        if (isFeature(p[0], p[1], p[2], p[3])) feature[y * w + x] = 1;
+      }
+    }
+    hair = andMask(hair, notMask(feature));
+    skin = andMask(andMask(skin, notMask(feature)), notMask(hair));
+    maskCache[cacheKey] = { skin: skin, hair: hair, feature: feature, w: w, h: h };
+    return maskCache[cacheKey];
+  }
+
+  function outfitMasks(outfit) {
+    var cacheKey = "om|" + outfit;
+    if (maskCache[cacheKey]) return maskCache[cacheKey];
+    var sp = spritePixels("outfit-" + outfit);
+    var lm = AVATAR_LM["outfit-" + outfit];
+    if (!sp || !lm) return null;
+    var w = sp.w, h = sp.h, n = w * h;
+    var mx = lm[0], dist = lm[2];
+    var neck = NECK_Y[outfit];
+    var skinOk = new Uint8Array(n);
+    var x, y, i, p;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        p = pxAt(sp, x, y);
+        if (inLimb(outfit, x, y) && isSkin(p[0], p[1], p[2], p[3])) skinOk[y * w + x] = 1;
+      }
+    }
+    var seeds = [];
+    var legTop = Math.floor(h * 0.72);
+    for (y = neck; y < legTop; y++) {
+      var found = false;
+      for (x = 0; x < Math.floor(w * 0.28); x++) {
+        if (skinOk[y * w + x]) { seeds.push([x, y]); found = true; break; }
+      }
+      for (x = Math.floor(w * 0.72); x < w; x++) {
+        if (skinOk[y * w + x]) { seeds.push([x, y]); break; }
+      }
+      if (found) { /* seeds already recorded */ }
+    }
+    for (y = legTop; y < h - 2; y++) {
+      var xs = [];
+      for (x = 0; x < w; x++) if (skinOk[y * w + x]) xs.push(x);
+      if (xs.length) {
+        seeds.push([xs[0], y]);
+        seeds.push([xs[xs.length - 1], y]);
+      }
+    }
+    var neckSeed = findSeed(sp, isSkin, Math.round(mx), neck - 4, 14);
+    if (neckSeed) seeds.push(neckSeed);
+    for (y = Math.max(0, neck - 10); y < Math.min(h, neck + 8); y++) {
+      for (x = 0; x < w; x++) if (skinOk[y * w + x]) seeds.push([x, y]);
+    }
+    var skin = flood(skinOk, w, h, seeds);
+    skin = orMask(skin, andMask(dilate(skin, w, h, 1), skinOk));
+    for (y = 0; y < Math.max(0, neck - 8); y++) {
+      for (x = 0; x < w; x++) skin[y * w + x] = 0;
+    }
+    var x0 = Math.max(0, Math.floor(mx - dist * 0.45));
+    var x1 = Math.min(w - 1, Math.ceil(mx + dist * 0.45));
+    for (y = Math.max(0, neck - 10); y < Math.min(h, neck + 8); y++) {
+      for (x = x0; x <= x1; x++) if (skinOk[y * w + x]) skin[y * w + x] = 1;
+    }
+
+    var keep = new Uint8Array(n);
+    var yKeep = Math.min(h, neck + 6);
+    for (y = 0; y < yKeep; y++) {
+      for (x = 0; x < w; x++) {
+        p = pxAt(sp, x, y);
+        if (isCostumeFill(p[0], p[1], p[2], p[3])) keep[y * w + x] = 1;
+      }
+    }
+    var outline = new Uint8Array(n);
+    var yOut = Math.min(h, neck + 8);
+    for (y = 0; y < yOut; y++) {
+      for (x = 0; x < w; x++) {
+        p = pxAt(sp, x, y);
+        if (p[3] > 40 && p[0] < 90 && p[1] < 78 && p[2] < 68 && !isHairColor(p[0], p[1], p[2], p[3])) outline[y * w + x] = 1;
+      }
+    }
+    keep = orMask(keep, andMask(dilate(keep, w, h, 2), outline));
+    var head = new Uint8Array(n);
+    for (y = 0; y < Math.min(h, neck); y++) {
+      for (x = 0; x < w; x++) {
+        i = y * w + x;
+        p = pxAt(sp, x, y);
+        var headPixel = isSkin(p[0], p[1], p[2], p[3]) || isBlush(p[0], p[1], p[2], p[3]) || isHairColor(p[0], p[1], p[2], p[3]) || isFeature(p[0], p[1], p[2], p[3]);
+        if (headPixel || !keep[i]) head[i] = 1;
+      }
+    }
+    maskCache[cacheKey] = { skin: skin, keep: keep, head: head, w: w, h: h };
+    return maskCache[cacheKey];
+  }
+
+  function canvasFromPixels(w, h, data) {
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    c.getContext("2d").putImageData(new ImageData(data, w, h), 0, 0);
+    return c;
+  }
+  function recolorSprite(key, mask, target, kind) {
+    var sp = spritePixels(key);
+    if (!sp || !mask) return null;
+    var data = new Uint8ClampedArray(sp.data);
+    var lum = [];
+    var idx = [];
+    var i, p;
+    for (i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue;
+      p = i * 4;
+      if (data[p + 3] < 20) continue;
+      idx.push(i);
+      lum.push(data[p] * 0.35 + data[p + 1] * 0.50 + data[p + 2] * 0.15);
+    }
+    if (!idx.length) return canvasFromPixels(sp.w, sp.h, data);
+    var sorted = lum.slice().sort(function (a, b) { return a - b; });
+    var ref = sorted[(sorted.length / 2) | 0] || 1;
+    for (var n = 0; n < idx.length; n++) {
+      var s = Math.max(0.45, Math.min(1.45, lum[n] / ref));
+      p = idx[n] * 4;
+      var add = kind === "hair" ? [8, 5, 4] : [0, 0, 0];
+      data[p] = Math.max(0, Math.min(255, target[0] * s + add[0]));
+      data[p + 1] = Math.max(0, Math.min(255, target[1] * s + add[1]));
+      data[p + 2] = Math.max(0, Math.min(255, target[2] * s + add[2]));
+    }
+    return canvasFromPixels(sp.w, sp.h, data);
+  }
+  function recolorCanvas(src, mask, target, kind) {
+    var g = src.getContext("2d");
+    var id = g.getImageData(0, 0, src.width, src.height);
+    var data = id.data;
+    var lum = [], idx = [], i, p;
+    for (i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue;
+      p = i * 4;
+      if (data[p + 3] < 20) continue;
+      idx.push(i);
+      lum.push(data[p] * 0.35 + data[p + 1] * 0.50 + data[p + 2] * 0.15);
+    }
+    if (idx.length) {
+      var sorted = lum.slice().sort(function (a, b) { return a - b; });
+      var ref = sorted[(sorted.length / 2) | 0] || 1;
+      for (var n = 0; n < idx.length; n++) {
+        var s = Math.max(0.45, Math.min(1.45, lum[n] / ref));
+        p = idx[n] * 4;
+        var add = kind === "hair" ? [8, 5, 4] : [0, 0, 0];
+        data[p] = Math.max(0, Math.min(255, target[0] * s + add[0]));
+        data[p + 1] = Math.max(0, Math.min(255, target[1] * s + add[1]));
+        data[p + 2] = Math.max(0, Math.min(255, target[2] * s + add[2]));
+      }
+    }
+    var out = document.createElement("canvas");
+    out.width = src.width; out.height = src.height;
+    out.getContext("2d").putImageData(id, 0, 0);
+    return out;
+  }
+  function scaleCanvas(src, nw, nh, smooth) {
+    var c = document.createElement("canvas");
+    c.width = Math.max(1, nw); c.height = Math.max(1, nh);
+    var g = c.getContext("2d");
+    g.imageSmoothingEnabled = smooth !== false;
+    if (smooth !== false) g.imageSmoothingQuality = "high";
+    g.drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+  function maskCanvas(mask, w, h) {
+    var data = new Uint8ClampedArray(w * h * 4);
+    for (var i = 0; i < mask.length; i++) {
+      var v = mask[i] ? 255 : 0;
+      data[i * 4] = v; data[i * 4 + 1] = v; data[i * 4 + 2] = v; data[i * 4 + 3] = 255;
+    }
+    return canvasFromPixels(w, h, data);
+  }
+
+  function hairHeadCanvas(style, face, skinHex, hairHex) {
+    var cacheKey = "head|" + style + "|" + face + "|" + skinHex + "|" + hairHex;
+    if (partCache[cacheKey]) return partCache[cacheKey];
+    var key = "hair-" + style;
+    var masks = hairMasks(key);
+    var sp = spritePixels(key);
+    if (!masks || !sp) return null;
+    var skin = hexRgb(skinHex), hair = hexRgb(hairHex);
+    var head = recolorSprite(key, masks.skin, skin, "skin");
+    head = recolorCanvas(head, masks.hair, hair, "hair");
+    if (face && face !== "smile") {
+      var fkey = "face-" + face;
+      var fm = hairMasks(fkey);
+      var fsp = spritePixels(fkey);
+      if (fm && fsp) {
+        var faceImg = recolorSprite(fkey, fm.skin, skin, "skin");
+        var hlm = AVATAR_LM[key], flm = AVATAR_LM[fkey];
+        var scale = hlm[2] / flm[2];
+        var fw = Math.max(1, Math.round(fsp.w * scale));
+        var fh = Math.max(1, Math.round(fsp.h * scale));
+        var faceS = scaleCanvas(faceImg, fw, fh, true);
+        var hairS = scaleCanvas(maskCanvas(fm.hair, fm.w, fm.h), fw, fh, false);
+        var facePx = faceS.getContext("2d").getImageData(0, 0, fw, fh).data;
+        var hairPx = hairS.getContext("2d").getImageData(0, 0, fw, fh).data;
+        var hg = head.getContext("2d");
+        var hid = hg.getImageData(0, 0, head.width, head.height);
+        var dx = hlm[0] - flm[0] * scale;
+        var dy = hlm[1] - flm[1] * scale;
+        for (var y = 0; y < head.height; y++) {
+          for (var x = 0; x < head.width; x++) {
+            var nx = (x - hlm[0]) / (hlm[2] * 0.72);
+            var ny = (y - (hlm[1] + hlm[2] * 0.18)) / (hlm[2] * 0.78);
+            if (nx * nx + ny * ny > 1) continue;
+            var sx = Math.round(x - dx), sy = Math.round(y - dy);
+            if (sx < 0 || sy < 0 || sx >= fw || sy >= fh) continue;
+            var fi = (sy * fw + sx) * 4;
+            if (facePx[fi + 3] < 40) continue;
+            if (hairPx[fi] > 127) continue;
+            var hi = (y * head.width + x) * 4;
+            hid.data[hi] = facePx[fi];
+            hid.data[hi + 1] = facePx[fi + 1];
+            hid.data[hi + 2] = facePx[fi + 2];
+            hid.data[hi + 3] = facePx[fi + 3];
+          }
+        }
+        hg.putImageData(hid, 0, 0);
+      }
+    }
+    partCache[cacheKey] = head;
+    return head;
+  }
+
+  function outfitBodyCanvas(outfit, skinHex) {
+    var cacheKey = "body|" + outfit + "|" + skinHex;
+    if (partCache[cacheKey]) return partCache[cacheKey];
+    var masks = outfitMasks(outfit);
+    var sp = spritePixels("outfit-" + outfit);
+    if (!masks || !sp) return null;
+    var body = recolorSprite("outfit-" + outfit, masks.skin, hexRgb(skinHex), "skin");
+    var g = body.getContext("2d");
+    var id = g.getImageData(0, 0, body.width, body.height);
+    var neck = NECK_Y[outfit];
+    var costume = document.createElement("canvas");
+    costume.width = body.width; costume.height = body.height;
+    var cg = costume.getContext("2d");
+    var cid = cg.createImageData(body.width, body.height);
+    for (var y = 0; y < Math.min(body.height, neck); y++) {
+      for (var x = 0; x < body.width; x++) {
+        var i = y * body.width + x;
+        var p = i * 4;
+        if (masks.keep[i] && !masks.head[i]) {
+          cid.data[p] = id.data[p];
+          cid.data[p + 1] = id.data[p + 1];
+          cid.data[p + 2] = id.data[p + 2];
+          cid.data[p + 3] = id.data[p + 3];
+        }
+        if (masks.head[i]) {
+          id.data[p] = 0; id.data[p + 1] = 0; id.data[p + 2] = 0; id.data[p + 3] = 0;
+        }
+      }
+    }
+    g.putImageData(id, 0, 0);
+    cg.putImageData(cid, 0, 0);
+    partCache[cacheKey] = { cut: body, costume: costume, w: body.width, h: body.height };
+    return partCache[cacheKey];
+  }
+
+  function getAvatarComposite(av) {
+    var outfit = (OUTFITS[av.outfit] || OUTFITS[0]).id;
+    var style = HAIR_STYLES[av.hairStyle] || HAIR_STYLES[0];
+    var face = FACES[av.face] || FACES[0];
+    var skinHex = SKINS[av.skin] || SKINS[0];
+    var hairHex = HAIR_COLS[av.hairColor] || HAIR_COLS[0];
+    var cacheKey = "comp|" + outfit + "|" + style + "|" + face + "|" + skinHex + "|" + hairHex;
+    if (tintCache[cacheKey]) return tintCache[cacheKey];
+    var body = outfitBodyCanvas(outfit, skinHex);
+    var head = hairHeadCanvas(style, face, skinHex, hairHex);
+    if (!body || !head) return null;
+    var hlm = AVATAR_LM["hair-" + style];
+    var olm = AVATAR_LM["outfit-" + outfit];
+    var scale = olm[2] / hlm[2];
+    var hw = Math.max(1, Math.round(head.width * scale));
+    var hh = Math.max(1, Math.round(head.height * scale));
+    var scaled = scaleCanvas(head, hw, hh, true);
+    var smx = hlm[0] * scale, smy = hlm[1] * scale;
+    var dx = olm[0] - smx;
+    var dy = olm[1] - smy;
+    var ox = Math.max(0, Math.ceil(-dx));
+    var oy = Math.max(0, Math.ceil(-dy));
+    var cw = Math.max(body.w, Math.ceil(dx + hw)) + ox;
+    var ch = Math.max(body.h, Math.ceil(dy + hh)) + oy;
+    var c = document.createElement("canvas");
+    c.width = cw; c.height = ch;
+    var g = c.getContext("2d");
+    g.imageSmoothingEnabled = true;
+    g.drawImage(scaled, ox + dx, oy + dy);
+    g.drawImage(body.cut, ox, oy);
+    var neckCut = Math.round(smy + hlm[2] * scale * 0.95);
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, cw, oy + dy + neckCut);
+    g.clip();
+    g.drawImage(scaled, ox + dx, oy + dy);
+    g.restore();
+    g.drawImage(body.costume, ox, oy);
+    var result = {
+      canvas: c,
+      bodyW: body.w,
+      bodyH: body.h,
+      ox: ox,
+      oy: oy,
+      eyeX: ox + olm[0],
+      eyeY: oy + olm[1],
+      eyeDist: olm[2]
+    };
+    tintCache[cacheKey] = result;
+    return result;
+  }
+
+  function hairThumb(style, av) {
+    return hairHeadCanvas(style, "smile", SKINS[av.skin] || SKINS[0], HAIR_COLS[av.hairColor] || HAIR_COLS[0]);
+  }
+  function faceThumb(face, av) {
+    var key = "face-" + face;
+    var masks = hairMasks(key);
+    if (!masks) return null;
+    var cacheKey = "faceThumb|" + face + "|" + (SKINS[av.skin] || SKINS[0]);
+    if (partCache[cacheKey]) return partCache[cacheKey];
+    var img = recolorSprite(key, masks.skin, hexRgb(SKINS[av.skin] || SKINS[0]), "skin");
+    partCache[cacheKey] = img;
+    return img;
+  }
+  function outfitThumb(outfit, av) {
+    var masks = outfitMasks(outfit);
+    if (!masks) return null;
+    var cacheKey = "outfitThumb|" + outfit + "|" + (SKINS[av.skin] || SKINS[0]);
+    if (partCache[cacheKey]) return partCache[cacheKey];
+    var img = recolorSprite("outfit-" + outfit, masks.skin, hexRgb(SKINS[av.skin] || SKINS[0]), "skin");
+    partCache[cacheKey] = img;
+    return img;
   }
 
   function drawAcc(c, key, x, y, h) {
@@ -719,12 +1253,14 @@
   function drawAvatar(c, x, y, av, face, walk, scale) {
     scale = scale || 1;
     var outfitId = (OUTFITS[av.outfit] || OUTFITS[0]).id;
-    var body = avatarPart("outfit-" + outfitId, av, true);
-    var hair = avatarPart("hair-" + HAIR_STYLES[av.hairStyle], av, false);
-    if (!body) return;
+    var comp = getAvatarComposite(av);
+    if (!comp) return;
     var bob = Math.sin(walk) * 2.2;
     var dispH = 118 * scale;
-    var s = dispH / body.height;
+    var s = dispH / comp.bodyH;
+    var eyeX = (comp.eyeX - comp.ox - comp.bodyW / 2) * s;
+    var eyeY = (comp.eyeY - comp.oy - comp.bodyH) * s;
+    var eyeD = comp.eyeDist * s;
     c.save();
     c.translate(x, y + bob);
     c.scale(face < 0 ? -1 : 1, 1);
@@ -734,11 +1270,15 @@
     c.fill();
     if (save.shop.indexOf("wings") >= 0) drawAcc(c, "acc-wings", 0, -58 * scale, 52 * scale);
     var shoeCut = SHOE_CUT[outfitId] || 0.13;
+    var drawX = -(comp.ox + comp.bodyW / 2) * s;
+    var drawY = -(comp.oy + comp.bodyH) * s;
+    var clipTop = Math.min(drawY, -dispH) - 4;
+    var clipBot = -dispH * shoeCut;
     c.save();
     c.beginPath();
-    c.rect(-body.width * s, -dispH - 2, body.width * s * 2, dispH * (1 - shoeCut) + 2);
+    c.rect(drawX - 8, clipTop, comp.canvas.width * s + 16, clipBot - clipTop);
     c.clip();
-    c.drawImage(body, -body.width * s / 2, -dispH, body.width * s, dispH);
+    c.drawImage(comp.canvas, drawX, drawY, comp.canvas.width * s, comp.canvas.height * s);
     c.restore();
     var shoe = SHOES[av.shoes] || SHOES[0];
     var shoeImg = IMG["shoe-" + shoe.id];
@@ -746,32 +1286,19 @@
       var shoeH = (shoe.id === "boots" ? 30 : 22) * scale;
       drawSprite(c, shoeImg, 0, 1 * scale, shoeH, "feet");
     }
-    if (hair) {
-      var fit = HAIR_FIT[outfitId] || HAIR_FIT.dress;
-      var hs = fit.s * s;
-      var hw = hair.width * hs, hh = hair.height * hs;
-      c.drawImage(hair, -hw / 2 + fit.dx * s, -dispH + fit.dy * s, hw, hh);
-    }
-    if ((FACES[av.face] || "smile") !== "smile") {
-      var faceImg = avatarPart("face-" + FACES[av.face], av, false);
-      if (faceImg) {
-        c.save();
-        c.beginPath();
-        c.ellipse(0, -dispH + 70 * s, 26 * s, 30 * s, 0, 0, Math.PI * 2);
-        c.clip();
-        var fs = 0.62 * s;
-        c.drawImage(faceImg, -faceImg.width * fs / 2, -dispH - 6 * s, faceImg.width * fs, faceImg.height * fs);
-        c.restore();
-      }
-    }
     var extras = save.shop;
-    if (av.acc === 1) drawAcc(c, "acc-bow", 20 * scale, -dispH + 20 * scale, 26 * scale);
-    if (av.acc === 2) drawAcc(c, "acc-glasses", 0, -dispH + 64 * scale, 20 * scale);
-    if (av.acc === 3) drawAcc(c, "acc-flower", 20 * scale, -dispH + 16 * scale, 22 * scale);
-    if (av.acc === 4) drawAcc(c, "acc-starclip", 10 * scale, -dispH + 8 * scale, 18 * scale);
-    if (extras.indexOf("pearl") >= 0) drawAcc(c, "acc-pearl", -12 * scale, -dispH + 10 * scale, 14 * scale);
-    if (extras.indexOf("sunhat") >= 0) drawAcc(c, "acc-sunhat", 0, -dispH + 14 * scale, 34 * scale);
-    if (extras.indexOf("scarf") >= 0) drawAcc(c, "acc-scarf", 0, -dispH + 86 * scale, 28 * scale);
+    var glassesImg = IMG["acc-glasses"];
+    if (av.acc === 1) drawAcc(c, "acc-bow", eyeX + eyeD * 0.72, eyeY - eyeD * 0.95, 26 * scale);
+    if (av.acc === 2 && glassesImg && glassesImg.width) {
+      var gw = eyeD * 2.15;
+      var gh = gw * glassesImg.height / glassesImg.width;
+      drawAcc(c, "acc-glasses", eyeX, eyeY + gh * 0.02, gh);
+    }
+    if (av.acc === 3) drawAcc(c, "acc-flower", eyeX + eyeD * 0.78, eyeY - eyeD * 0.85, 22 * scale);
+    if (av.acc === 4) drawAcc(c, "acc-starclip", eyeX + eyeD * 0.42, eyeY - eyeD * 1.15, 18 * scale);
+    if (extras.indexOf("pearl") >= 0) drawAcc(c, "acc-pearl", eyeX - eyeD * 0.55, eyeY - eyeD * 1.05, 14 * scale);
+    if (extras.indexOf("sunhat") >= 0) drawAcc(c, "acc-sunhat", eyeX, eyeY - eyeD * 0.55, 34 * scale);
+    if (extras.indexOf("scarf") >= 0) drawAcc(c, "acc-scarf", eyeX, eyeY + eyeD * 1.45, 28 * scale);
     c.restore();
   }
 
@@ -1558,7 +2085,7 @@
     hairRow.innerHTML = "";
     HAIR_STYLES.forEach(function (style, i) {
       thumbButton("hairStyleRow", save.avatar.hairStyle === i, function (c, w, h) {
-        var img = avatarPart("hair-" + style, save.avatar, false);
+        var img = hairThumb(style, save.avatar);
         if (img) {
           var s = Math.min((w - 4) / img.width, (h - 4) / img.height);
           c.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s);
@@ -1570,7 +2097,7 @@
     faceRow.innerHTML = "";
     FACES.forEach(function (face, i) {
       thumbButton("faceRow", save.avatar.face === i, function (c, w, h) {
-        var img = avatarPart("face-" + face, save.avatar, false);
+        var img = faceThumb(face, save.avatar);
         if (img) {
           var s = Math.min((w - 4) / img.width, (h - 4) / img.height);
           c.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s);
@@ -1581,7 +2108,7 @@
     outfitRow.innerHTML = "";
     OUTFITS.forEach(function (outfit, i) {
       thumbButton("outfitRow", save.avatar.outfit === i, function (c, w, h) {
-        var img = avatarPart("outfit-" + outfit.id, save.avatar, true);
+        var img = outfitThumb(outfit.id, save.avatar);
         if (img) {
           var s = Math.min((w - 4) / img.width, (h - 2) / img.height);
           c.drawImage(img, (w - img.width * s) / 2, h - img.height * s, img.width * s, img.height * s);
