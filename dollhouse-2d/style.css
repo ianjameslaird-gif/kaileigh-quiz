@@ -38,6 +38,28 @@ button, a.btnlink { cursor: pointer; touch-action: manipulation; }
   min-height: 0;
   overflow: hidden;
 }
+.credit {
+  margin: 12px 0 0;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #6b3a1f;
+  text-align: center;
+}
+.credit a {
+  color: #6b3a1f;
+  font-weight: 700;
+  text-decoration: underline;
+  touch-action: manipulation;
+}
+.credit-foot {
+  flex: none;
+  margin: 0;
+  padding: 3px 8px 4px;
+  font-size: 12px;
+  background: #f6e2b8;
+}
 #cv {
   display: block;
   width: 100%;
@@ -376,6 +398,7 @@ button, a.btnlink { cursor: pointer; touch-action: manipulation; }
   line-height: 1;
 }
 #titleScreen p { font-size: clamp(18px, 4vw, 24px); font-weight: 600; max-width: 520px; color: #3a2a22; }
+#titleScreen .credit { font-size: 14px; margin: 12px 0 0; max-width: none; }
 @media (max-width: 520px) {
   .back { font-size: 14px; padding: 8px 10px; }
   .pill { padding: 6px 8px; }
@@ -406,9 +429,12 @@ button, a.btnlink { cursor: pointer; touch-action: manipulation; }
   #creatorDone { min-height: 50px; margin-top: 6px; }
 }
 @media (max-height: 520px) {
+  .credit { margin-top: 6px; font-size: 12px; }
+  .credit-foot { padding: 2px 8px; font-size: 11px; }
   #titleScreen { justify-content: flex-start; padding-top: 10px; }
   #titleScreen h1 { font-size: 34px; margin: 4px 0; }
   #titleScreen p { font-size: 16px; margin: 6px 0; }
+  #titleScreen .credit { font-size: 12px; margin: 6px 0 0; }
   .bigbtn { min-height: 48px; font-size: 20px; margin-top: 8px; }
   .hud { padding-top: 4px; }
   .iconbtn { width: 40px; height: 40px; }
