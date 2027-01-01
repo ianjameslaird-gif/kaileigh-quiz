@@ -214,6 +214,10 @@
   .gamecard.tk .gtitle { background: #c44914; }
   .gamecard.pw { transform: rotate(1.05deg); box-shadow: 0 10px 0 #f7b6d2, 0 14px 30px rgba(123,92,255,.18); }
   .gamecard.pw .gtitle { background: #e85a9a; }
+  .pw-wrap { flex: 1 1 420px; max-width: 620px; display: flex; flex-direction: column; align-items: center; }
+  .pw-wrap .gamecard { width: 100%; flex: 1 1 auto; }
+  .pw-credit { margin: 12px 8px 0; font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15px; line-height: 1.3; color: #5a4578; text-align: center; }
+  .pw-credit a { color: #7b5cff; font-weight: 700; }
 
   .zoomplay:active { transform: translateY(5px); box-shadow: 0 2px 0 #17984f; }
   #scrollHint { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40; display: none; flex-direction: column; align-items: center; font-family: inherit; font-weight: 700; font-size: 17px; color: #7b5cff; background: #fff; border: 4px solid #fff; border-radius: 22px; padding: 6px 14px 4px; box-shadow: 0 5px 0 #d4c8ff; cursor: pointer; animation: bob 1.1s ease-in-out infinite; }
@@ -478,6 +482,7 @@
         <a class="zoomplay" href="turkey/">▶ Play!</a></div>
       </div>
 
+      <div class="pw-wrap">
       <div class="gamecard pw">
         <div class="gtitle">🏡 Storybook Houses <span class="newtag">NEW!</span></div>
         <a href="dollhouse-2d/" aria-label="Play Storybook Houses"><svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" role="img">
@@ -516,6 +521,8 @@
         </svg></a>
         <div class="gfoot"><p class="gdesc">Wander painted worlds, do little chores,<br>and grow Kaileigh's houses! 🏡 ⭐ 🌸</p>
         <a class="zoomplay" href="dollhouse-2d/">▶ Play!</a></div>
+      </div>
+      <p class="pw-credit">Inspired by <a href="https://neal.fun/cursor-camp/" target="_blank" rel="noopener">neal.fun's Cursor Camp</a></p>
       </div>
       </div>
     </div>
